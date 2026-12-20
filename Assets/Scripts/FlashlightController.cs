@@ -5,21 +5,29 @@ public class FlashlightController : MonoBehaviour
     public HotbarManager hotbarManager;
     public ItemData flashlightItemData;
     public GameObject flashlightBeam;
-
+    public Animator animator;
     public KeyCode toggleKey = KeyCode.F;
-
     private bool isFlashlightOn = false;
+
+    void Start()
+    {
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (flashlightBeam != null) flashlightBeam.SetActive(false);
+    }
 
     // Update is called once per frame
     void Update()
     {
         bool isHoldingFlashlight = hotbarManager.GetSelectedItem() == flashlightItemData;
 
+        if (animator != null) animator.SetBool("UsingFlashlight", isHoldingFlashlight);
+
         if (!isHoldingFlashlight)
         {
             if (isFlashlightOn)
             {
                 isFlashlightOn = false;
+                animator.SetBool("UsingFlashlight", false);
                 flashlightBeam.SetActive(false);
             }
             return;
@@ -28,6 +36,7 @@ public class FlashlightController : MonoBehaviour
         if (Input.GetKeyDown(toggleKey) || Input.GetMouseButtonDown(0))
         {
             isFlashlightOn = !isFlashlightOn;
+            animator.SetBool("UsingFlashlight", true);
             flashlightBeam.SetActive(isFlashlightOn);
         }
     }
