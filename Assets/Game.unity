@@ -3288,6 +3288,7 @@ GameObject:
   - component: {fileID: 1121097808}
   - component: {fileID: 1121097809}
   - component: {fileID: 1121097810}
+  - component: {fileID: 1121097811}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3428,6 +3429,22 @@ MonoBehaviour:
   flashlightBeam: {fileID: 1755610722}
   animator: {fileID: 749311865}
   toggleKey: 102
+--- !u!114 &1121097811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1121097803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 502569d4ea7760d4c8959243ccd93955, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::playerGrab
+  animator: {fileID: 749311865}
+  grabKey: 101
+  grabTime: 1.5
+  currentGrabTime: 0
 --- !u!1 &1176341003
 GameObject:
   m_ObjectHideFlags: 0
@@ -4115,7 +4132,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightSway
   cameraTransform: {fileID: 542644625}
-  handOffset: {x: 0.15, y: -0.2, z: 0.2}
+  handOffset: {x: -0.9, y: -0.39, z: 1.25}
   positionSmoothSpeed: 15
   rotationLagSpeed: 5
   bobAmount: 1
