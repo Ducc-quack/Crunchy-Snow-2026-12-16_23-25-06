@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class FlashlightController : MonoBehaviour
 {
+    public GameObject flashlight;
     public HotbarManager hotbarManager;
     public ItemData flashlightItemData;
     public GameObject flashlightBeam;
@@ -21,6 +22,7 @@ public class FlashlightController : MonoBehaviour
         bool isHoldingFlashlight = hotbarManager.GetSelectedItem() == flashlightItemData;
 
         if (animator != null) animator.SetBool("UsingFlashlight", isHoldingFlashlight);
+        flashlight.SetActive(isHoldingFlashlight);
 
         if (!isHoldingFlashlight)
         {
