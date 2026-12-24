@@ -6,6 +6,7 @@ public class playerController : MonoBehaviour
     public float walkSpeed;
     public float sprintSpeed;
     public float speed;
+    public float gravity = -10f;
     public float lookLimit;
     private Vector3 velocity;
     public KeyCode sprintKey = KeyCode.LeftShift;
@@ -37,6 +38,9 @@ public class playerController : MonoBehaviour
         Cursor.lockState = Focused ?  CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = Focused ? false : true;
 
+        if (Focused != true) return;
+
+
         float mouseX = Input.GetAxisRaw("Mouse X") * lookSpeed;
         float mouseY = Input.GetAxisRaw("Mouse Y") * lookSpeed;
 
@@ -49,12 +53,19 @@ public class playerController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, yRotation, 0f);
             playerCamera.transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
         }
-        
 
+
+        if (characterController.isGrounded && velocity.y < 0f)
+        {
+            velocity.y = -2f;
+        }
+
+        velocity.y += gravity * Time.deltaTime;
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveZ  = Input.GetAxisRaw("Vertical");
 
         Vector3 move = (transform.right * moveX + transform.forward * moveZ).normalized;
         characterController.Move(move * speed * Time.deltaTime);
+        characterController.Move(velocity * Time.deltaTime);
     }
 }

@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5115535522018292387}
   - component: {fileID: 1039624720395908417}
   - component: {fileID: 8710728314199933717}
+  - component: {fileID: 3661973028830310882}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -76,6 +77,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3661973028830310882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4058280023762269629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b30fdc8ef33933a479b48a8c3993026b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DraggableInventoryItem
+  itemData: {fileID: 0}
 --- !u!1 &5362001191118452450
 GameObject:
   m_ObjectHideFlags: 0
@@ -87,8 +101,8 @@ GameObject:
   - component: {fileID: 8813567233956460304}
   - component: {fileID: 8083040508804723525}
   - component: {fileID: 2515965686394877324}
-  - component: {fileID: 4129257726646038961}
   - component: {fileID: 2189180161566050861}
+  - component: {fileID: 7111511489504381945}
   m_Layer: 5
   m_Name: SlotPrefab
   m_TagString: Untagged
@@ -156,20 +170,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &4129257726646038961
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5362001191118452450}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c2920a1a73999f44cb0eecbde4c6b237, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
-  iconImage: {fileID: 8710728314199933717}
-  quantityText: {fileID: 3862693035524101805}
 --- !u!114 &2189180161566050861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -192,6 +192,21 @@ MonoBehaviour:
   m_LayoutPriority: 1
   m_MaxWidth: -1
   m_MaxHeight: -1
+--- !u!114 &7111511489504381945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5362001191118452450}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2920a1a73999f44cb0eecbde4c6b237, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventorySlotUI
+  iconImage: {fileID: 8710728314199933717}
+  quantityText: {fileID: 3862693035524101805}
+  draggableItem: {fileID: 3661973028830310882}
 --- !u!1 &8336894078791874676
 GameObject:
   m_ObjectHideFlags: 0

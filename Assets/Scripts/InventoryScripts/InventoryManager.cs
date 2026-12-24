@@ -41,4 +41,29 @@ public class InventoryManager : MonoBehaviour
         items.Add(new InventorySlot { item = itemToAdd, quantity = amount });
         onInventoryChanged.Invoke();
     }
+    public void RemoveSlot(InventorySlot slotToRemove)
+    {
+        if (items.Remove(slotToRemove))
+        {
+            onInventoryChanged.Invoke();
+        }
+    }
+
+    public void AddSlot(InventorySlot slotToAdd)
+    {
+        if (slotToAdd == null || slotToAdd.item == null) return;
+        if (slotToAdd.item.isStackable)
+        {
+            InventorySlot existingSlot = items.Find(s => s.item == slotToAdd.item);
+            if (existingSlot != null)
+            {
+                existingSlot.quantity += slotToAdd.quantity;
+                onInventoryChanged.Invoke();
+                return;
+            }
+        }
+
+        items.Add(slotToAdd);
+        onInventoryChanged.Invoke();
+    }
 }
