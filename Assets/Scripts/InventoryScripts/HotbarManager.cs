@@ -9,17 +9,27 @@ public class HotbarManager : MonoBehaviour
     public GameObject slotPrefab;
     public TextMeshProUGUI selectedItemText;
     public int selectedIndex = 0;
-    public Color normalColor = Color.navyBlue;
-    public Color selectedColor = Color.darkBlue;
     public float textSlideSpeed = 15f;
+    public Sprite normalSlotSprite;
+    public RectTransform selectionFrame;
+    public float slideSpeed = 15f;
     public InventorySlot[] hotbarSlots = new InventorySlot[5];
 
     private void Awake()
     {
+        hotbarSlots = new InventorySlot[5];
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
             if (inventoryManager == null) inventoryManager = FindAnyObjectByType<InventoryManager>();
             GameObject slotObj = Instantiate(slotPrefab, hotbarContainer);
+
+            Image slotBg = slotObj.GetComponent<Image>();
+            if (slotBg != null && normalSlotSprite != null)
+            {
+                slotBg.sprite = normalSlotSprite;
+                slotBg.color = Color.white;
+            }
+
             InventorySlotUI slotUI = slotObj.GetComponent<InventorySlotUI>();
             if (slotUI != null)
             {
@@ -48,6 +58,7 @@ public class HotbarManager : MonoBehaviour
     private void Start()
     {
         UpdateSelectionHighlight();
+        SnapSelectorToSelectedSlot();
     }
 
     // Update is called once per frame
@@ -65,15 +76,46 @@ public class HotbarManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (hotbarContainer == null || selectedItemText == null) return;
+        if (hotbarContainer == null || selectedIndex < 0 || selectedIndex >= hotbarContainer.childCount) return;
 
-        if (selectedIndex < hotbarContainer.childCount)
+        Transform selectedSlot = hotbarContainer.GetChild(selectedIndex);
+
+        if (selectedItemText != null)
         {
-            Transform selectedSlot = hotbarContainer.GetChild(selectedIndex);
             Vector3 targetPos  = selectedItemText.rectTransform.position;
             targetPos.x = selectedSlot.position.x;
 
             selectedItemText.rectTransform.position = Vector3.Lerp(selectedItemText.rectTransform.position, targetPos, Time.deltaTime * textSlideSpeed);
+        }
+
+        if (selectionFrame != null)
+        {
+            if (selectionFrame.parent != selectedSlot)
+            {
+                selectionFrame.SetParent(selectedSlot, true);
+                selectionFrame.SetSiblingIndex(0);
+            }
+            selectionFrame.position = Vector2.Lerp(selectionFrame.position, selectedSlot.position, Time.deltaTime * slideSpeed);
+        }
+    }
+
+    public void SnapSelectorToSelectedSlot()
+    {
+        if (hotbarContainer == null || selectedIndex >= hotbarContainer.childCount) return;
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(hotbarContainer.GetComponent<RectTransform>());
+        Transform selectedSlot = hotbarContainer.GetChild(selectedIndex);
+
+        if (selectedItemText != null)
+        {
+            Vector3 textPos = selectedItemText.rectTransform.position;
+            textPos.x = selectedSlot.position.x;
+            selectedItemText.rectTransform.position = textPos;
+        }
+
+        if (selectionFrame != null)
+        {
+            selectionFrame.position = selectedSlot.position;
         }
     }
 
@@ -120,12 +162,7 @@ public class HotbarManager : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             Transform slotTransform = hotbarContainer.GetChild(i);
-            Image slotBg = slotTransform.GetComponent<Image>();
-            if (slotBg != null)
-            {
-                slotBg.color = (i == selectedIndex) ? selectedColor : normalColor;
-            }
-            
+            Image slotBg = slotTransform.GetComponent<Image>();            
             InventorySlotUI slotUI = slotTransform.GetComponent<InventorySlotUI>();
             InventorySlot currentSlot = hotbarSlots[i];
             bool hasItem = currentSlot != null && currentSlot.item != null;
@@ -137,7 +174,7 @@ public class HotbarManager : MonoBehaviour
                 slotUI.iconImage.raycastTarget = hasItem;
             }
 
-            if (slotUI != null && slotUI.draggableItem != null)
+            if (slotUI != null && slotUI.quantityText != null)
             {
                 slotUI.quantityText.text = (hasItem && currentSlot.quantity > 1) ? currentSlot.quantity.ToString() : "";
             }
@@ -152,16 +189,6 @@ public class HotbarManager : MonoBehaviour
 
         ItemData currentItem = GetSelectedItem();
         selectedItemText.text = currentItem != null ? currentItem.ItemName : "";
-
-        if (selectedIndex < hotbarContainer.childCount)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(hotbarContainer.GetComponent<RectTransform>());
-
-            Transform selectedSlot = hotbarContainer.GetChild(selectedIndex);
-            Vector3 textPos = selectedItemText.rectTransform.position;
-            textPos.x = selectedSlot.position.x;
-            selectedItemText.rectTransform.position = textPos;
-        }
     }
 
     public ItemData GetSelectedItem()

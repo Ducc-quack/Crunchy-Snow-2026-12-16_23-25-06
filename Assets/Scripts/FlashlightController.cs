@@ -9,6 +9,7 @@ public class FlashlightController : MonoBehaviour
     public Animator animator;
     public KeyCode toggleKey = KeyCode.F;
     private bool isFlashlightOn = false;
+    public playerController playerController;
 
     void Start()
     {
@@ -35,7 +36,7 @@ public class FlashlightController : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(toggleKey) || Input.GetMouseButtonDown(0))
+        if (Input.GetKeyDown(toggleKey) && playerController.Focused || Input.GetMouseButtonDown(0) && playerController.Focused)
         {
             isFlashlightOn = !isFlashlightOn;
             animator.SetBool("UsingFlashlight", true);

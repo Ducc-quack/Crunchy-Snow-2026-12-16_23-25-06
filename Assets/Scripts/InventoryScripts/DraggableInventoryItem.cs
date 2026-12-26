@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using Unity.Mathematics;
 
 public class DraggableInventoryItem : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
@@ -56,8 +55,17 @@ public class DraggableInventoryItem : MonoBehaviour, IBeginDragHandler, IDragHan
         {
             if (eventData.pointerEnter.GetComponentInParent<InventoryUI>() != null || eventData.pointerEnter.name == "InventoryPanel")
             {
-                hotbarManager.ReturnToSlotInventory(fromHotbarIndex);
+                hotbarManager.ReturnSlotToInventory(fromHotbarIndex);
             }
         }
     }
+
+    private void OnDestroy()
+    {
+        if (dragGhost != null)
+        {
+            Destroy(dragGhost);
+        }
+    }
+    
 }

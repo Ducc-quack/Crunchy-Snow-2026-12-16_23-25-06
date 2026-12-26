@@ -43,7 +43,7 @@ MonoBehaviour:
   active: 1
   distance:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 120
   baseHeight:
     m_OverrideState: 1
     m_Value: 0
@@ -52,9 +52,9 @@ MonoBehaviour:
     m_Value: 50
   enableGround:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: 1
   groundHeight:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 0
   density:
     m_OverrideState: 1
