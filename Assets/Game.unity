@@ -4613,16 +4613,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SnowLayerScript
   player: {fileID: 1121097806}
   targetTerrain: {fileID: 1056583388}
-  size: 100
-  resolution: 300
+  snowLayerNames:
+  - NewLayer 5
+  - NewLayer 6
+  hiddenOffset: -0.05
+  size: 50
+  resolution: 250
   minSnowHeight: 0.25
   maxSnowHeight: 0.5
   driftNoiseScale: 0.12
   edgeFadeDistance: 4
   footRadius: 0.8
   flattenSpeed: 15
-  riseSpeed: 0.1
-  groundClearance: -1
+  riseSpeed: 0.05
+  groundClearance: -0.5
 --- !u!1001 &1846239122
 PrefabInstance:
   m_ObjectHideFlags: 0

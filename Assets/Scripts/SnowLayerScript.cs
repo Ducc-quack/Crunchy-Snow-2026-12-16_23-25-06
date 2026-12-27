@@ -1,3 +1,4 @@
+using Unity.Mathematics;
 using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -5,10 +6,15 @@ public class SnowLayerScript : MonoBehaviour
 {
     public Transform player;
     public Terrain targetTerrain;
-    public int snowTextureLayerIndex = 0;
+    public string[] snowLayerNames = new string[] {"NewLayer5", "NewLayer6"};
     public float hiddenOffset = -0.05f;
     private TerrainData terrainData;
+    private float[,,] cachedAlphamaps;
+    private int alphamapWidth;
+    private int alphamapHeight;
+    private float[] nextDeformBuffer;
     private Vector3 terrainPos;
+    private int[] matchingLayerIndices;
     public float size = 40f;
     public int resolution = 100;
     public float minSnowHeight = 0.5f;
@@ -35,6 +41,16 @@ public class SnowLayerScript : MonoBehaviour
     void Start()
     {
         if (targetTerrain == null) targetTerrain = Terrain.activeTerrain;
+        if (targetTerrain != null)
+        {
+            terrainData = targetTerrain.terrainData;
+            terrainPos = targetTerrain.transform.position;
+            FindMatchingSnowLayers();
+
+            alphamapWidth = terrainData.alphamapWidth;
+            alphamapHeight = terrainData.alphamapHeight;
+            cachedAlphamaps = terrainData.GetAlphamaps(0, 0, alphamapWidth, alphamapHeight);
+        }
         transform.position = Vector3.zero;
         transform.rotation = Quaternion.identity;
 
@@ -78,11 +94,12 @@ public class SnowLayerScript : MonoBehaviour
             float dz = vertices[i].z - pPos.z;
             float distSqr = dx * dx + dz * dz;
 
-            if (distSqr < footRadiusSqr)
+            if (distSqr < footRadiusSqr && originalThickness[i] > 0.005f)
             {
                 float falloff = Mathf.Sqrt(distSqr) / footRadius;
-                float maxDeform = Mathf.Max(0f, originalThickness[i] - groundClearance);
-                float targetDeform = Mathf.Lerp(maxDeform, 0f, falloff * falloff);
+                float smoothFalloff = Mathf.SmoothStep(0f, 1f, falloff);
+                float maxDeform = originalThickness[i] - groundClearance;
+                float targetDeform = Mathf.Lerp(maxDeform, 0f, smoothFalloff);
                 
                 if (targetDeform > currentDeformation[i])
                 {
@@ -111,6 +128,60 @@ public class SnowLayerScript : MonoBehaviour
         }
     }
 
+    void FindMatchingSnowLayers()
+    {
+        if (terrainData == null || terrainData.terrainLayers == null)
+        {
+            matchingLayerIndices = new int[0];
+            return;
+        }
+
+        System.Collections.Generic.List<int> foundIndices = new System.Collections.Generic.List<int>();
+        TerrainLayer[] layers = terrainData.terrainLayers;
+
+        for (int i = 0; i < layers.Length; i++)
+        {
+            if (layers[i] == null) continue;
+
+            for (int j = 0; j < snowLayerNames.Length; j++)
+            {
+                if (layers[i].name.Equals(snowLayerNames[j], System.StringComparison.OrdinalIgnoreCase))
+                {
+                    foundIndices.Add(i);
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < layers.Length; i++)
+        {
+            if (layers[i] == null) continue;
+            Debug.Log($"Terrain Layer [{i}] exact name: '{layers[i].name}");
+        }
+
+        matchingLayerIndices = foundIndices.ToArray();
+    }
+
+    float GetTerrainLayerWeight(float worldX, float worldZ)
+    {
+        if (terrainData == null || matchingLayerIndices == null || matchingLayerIndices.Length == 0) return 0f;
+
+        float normX = (worldX - terrainPos.x) / terrainData.size.x;
+        float normZ = (worldZ - terrainPos.z) / terrainData.size.z;
+
+        if (normX < 0f || normX > 1f || normZ < 0f || normZ > 1f) return 0f;
+
+        int mapX = Mathf.Clamp(Mathf.RoundToInt(normX * (terrainData.alphamapWidth - 1)), 0, terrainData.alphamapWidth - 1);
+        int mapZ = Mathf.Clamp(Mathf.RoundToInt(normZ * (terrainData.alphamapHeight - 1)), 0, terrainData.alphamapHeight - 1);
+
+        float totalWeight = 0f;
+        for (int i = 0; i < matchingLayerIndices.Length; i++)
+        {
+            totalWeight += cachedAlphamaps[mapZ, mapX, matchingLayerIndices[i]];
+        }
+
+        return Mathf.Clamp01(totalWeight);
+    }
     void ShiftGrid(int deltaX, int deltaZ, int newCenterX, int newCenterZ)
     {
         if (Mathf.Abs(deltaX) >= resolution || Mathf.Abs(deltaZ) >= resolution)
@@ -121,7 +192,7 @@ public class SnowLayerScript : MonoBehaviour
             return;
         }
 
-        float[] nextDeform = new float [vertices.Length];
+        System.Array.Clear(nextDeformBuffer, 0, nextDeformBuffer.Length);
 
         for (int z = 0; z < vertsPerSide; z++)
         {
@@ -133,11 +204,13 @@ public class SnowLayerScript : MonoBehaviour
                 int oldX = x + deltaX;
                 if (oldX < 0 || oldX >= vertsPerSide) continue;
 
-                nextDeform[z * vertsPerSide + x] = currentDeformation[oldZ * vertsPerSide + oldX];
+                nextDeformBuffer[z * vertsPerSide + x] = currentDeformation[oldZ * vertsPerSide + oldX];
             }
         }
 
-        currentDeformation = nextDeform;
+        float[] temp = currentDeformation;
+        currentDeformation = nextDeformBuffer;
+        nextDeformBuffer = temp;
 
         for (int z = 0, i = 0; z < vertsPerSide; z++)
         {
@@ -147,10 +220,6 @@ public class SnowLayerScript : MonoBehaviour
                 UpdateVertexHeight(i);
             }
         }
-
-        snowMesh.vertices = vertices;
-        snowMesh.RecalculateNormals();
-        snowMesh.RecalculateBounds();
     }
 
     void RebuildFullGrid()
@@ -178,6 +247,8 @@ public class SnowLayerScript : MonoBehaviour
 
         float terrainY = targetTerrain != null ? targetTerrain.SampleHeight(new Vector3(worldX, 0f, worldZ)) + targetTerrain.transform.position.y : 0f ;
 
+        float paintWeight = GetTerrainLayerWeight(worldX, worldZ);
+
         float noise = Mathf.PerlinNoise((worldX * driftNoiseScale) + 500f, (worldZ * driftNoiseScale) + 500f);
         float randomThickness = Mathf.Lerp(minSnowHeight, maxSnowHeight, noise);
 
@@ -187,16 +258,20 @@ public class SnowLayerScript : MonoBehaviour
         float edgeFactor = Mathf.Clamp01(edgeDist / edgeFadeDistance);
 
         groundHeights[index] = terrainY;
-        originalThickness[index] = randomThickness * edgeFactor;
+        originalThickness[index] = randomThickness * edgeFactor * paintWeight;
         vertices[index].x = worldX;
         vertices[index].z = worldZ;
-
     }
 
     void UpdateVertexHeight(int index)
     {
-        float finalThickness = Mathf.Max(0f, originalThickness[index] - currentDeformation[index]);
-        vertices[index].y = groundHeights[index] + finalThickness;
+        if (originalThickness[index] <= 0.005f)
+        {
+                vertices[index].y = groundHeights[index] + hiddenOffset;
+                return;
+        }            
+            float finalThickness = originalThickness[index] - currentDeformation[index];
+            vertices[index].y = groundHeights[index] + finalThickness;
     }
 
     void GenerateSnowMesh()
@@ -210,6 +285,7 @@ public class SnowLayerScript : MonoBehaviour
         currentDeformation = new float[vertCount];
         originalThickness = new float[vertCount];
         groundHeights = new float[vertCount];
+        nextDeformBuffer = new float[vertCount];
 
         Vector2[] uvs = new Vector2[vertCount];
         int[] triangles = new int[resolution* resolution * 6];
