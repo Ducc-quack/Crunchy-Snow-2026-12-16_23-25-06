@@ -122,19 +122,28 @@ public class TutorialManager : MonoBehaviour
 
             yield return StartCoroutine(RotateCamera(startRot, downRot, panDownDuration));
             yield return new WaitForSeconds(holdDownDuration);
+
+            Coroutine titleFade = null;
+            if (titleCanvasGroup != null)
+            {
+                titleFade = StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 0f, 1f, titleFadeDuration));
+            }
+
             yield return StartCoroutine(RotateCamera(downRot, upRot, panUpDuration));
+
+            if (titleFade != null)
+            {
+                yield return titleFade;
+            }
         }
 
-        if (titleCanvasGroup != null)
+         else if (titleCanvasGroup != null)
         {
             yield return StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 0f, 1f, titleFadeDuration));
-            yield return new WaitForSeconds(titleDisplayDuration);
-            yield return StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 1f, 0f, titleFadeDuration));
         }
-
+        
+        yield return new WaitForSeconds(titleDisplayDuration);
         SceneManager.LoadScene("Game");
-
-        if (playerControlScript != null) playerControlScript.enabled = true;
     }
 
     private IEnumerator RotateCamera(Quaternion from, Quaternion to, float duration)
