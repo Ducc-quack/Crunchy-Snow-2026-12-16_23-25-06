@@ -1,6 +1,6 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -8,18 +8,18 @@ public class TutorialManager : MonoBehaviour
     public KeyCode inventoryKey;
     public HotbarManager hotbarManager;
     public ItemData flashlightItem;
-
     public Transform playerCamera;
     public MonoBehaviour playerControlScript;
     public CanvasGroup titleCanvasGroup;
+    public GameObject[] objectsToHide;
     public float lookDownAngle = 45f;
     public float lookUpAngle = -10f;
+    public float targetYAngle = 90f;
     public float panDownDuration = 1.5f;
     public float holdDownDuration = 0.6f;
     public float panUpDuration = 2.0f;
     public float titleFadeDuration = 1.5f;
     public float titleDisplayDuration = 3.0f;
-
     private int popUpIndex = 0;
     private bool introStarted = false;
 
@@ -73,10 +73,31 @@ public class TutorialManager : MonoBehaviour
                 popUpIndex++;
             }
         }
+        else if (popUpIndex == 6)
+        {
+            if (Input.GetKeyDown(inventoryKey))
+            {
+                popUpIndex++;
+            }
+        }
+        else if (popUpIndex == 7)
+        {
+            if (!isItemInHotbar(flashlightItem))
+            {
+                popUpIndex++;
+            }
+        }
+        else if (popUpIndex == 8)
+        {
+            if (Input.GetKeyDown(inventoryKey))
+            {
+                popUpIndex++;
+            }
+        }
     }
     public void OnPlayerExitedBus()
     {
-        if (popUpIndex == 6 && !introStarted)
+        if (popUpIndex == 9 && !introStarted)
         {
             introStarted = true;
             popUpIndex++;
@@ -87,12 +108,17 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator BusExitIntroSequence()
     {
         if (playerControlScript != null) playerControlScript.enabled = false;
+        
+        foreach (GameObject obj in objectsToHide)
+        {
+            if (obj != null) obj.SetActive(false);
+        }
 
         if (playerCamera != null)
         {
-            Quaternion startRot = playerCamera.localRotation;
-            Quaternion downRot = Quaternion.Euler(lookDownAngle, playerCamera.localEulerAngles.y, 0f);
-            Quaternion upRot = Quaternion.Euler(lookUpAngle, playerCamera.localEulerAngles.y, 0f);
+            Quaternion startRot = playerCamera.rotation;
+            Quaternion downRot = Quaternion.Euler(lookDownAngle, targetYAngle, 0f);
+            Quaternion upRot = Quaternion.Euler(lookUpAngle, targetYAngle, 0f);
 
             yield return StartCoroutine(RotateCamera(startRot, downRot, panDownDuration));
             yield return new WaitForSeconds(holdDownDuration);
@@ -106,6 +132,8 @@ public class TutorialManager : MonoBehaviour
             yield return StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 1f, 0f, titleFadeDuration));
         }
 
+        SceneManager.LoadScene("Game");
+
         if (playerControlScript != null) playerControlScript.enabled = true;
     }
 
@@ -116,10 +144,10 @@ public class TutorialManager : MonoBehaviour
         {
             elapsed += Time.deltaTime;
             float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-            playerCamera.localRotation = Quaternion.Slerp(from, to, t);
+            playerCamera.rotation = Quaternion.Slerp(from, to, t);
             yield return null;
         }
-        playerCamera.localRotation = to;
+        playerCamera.rotation = to;
     }
 
     private IEnumerator FadeCanvasGroup(CanvasGroup group, float startAlpha, float endAlpha, float duration)

@@ -3405,8 +3405,8 @@ MonoBehaviour:
   selectionFrame: {fileID: 1447218817}
   slideSpeed: 15
   hotbarSlots:
-  - item: {fileID: 0}
-    quantity: 0
+  - item: {fileID: 11400000, guid: 59ac85252cb318f458e279460c971f8a, type: 2}
+    quantity: 1
   - item: {fileID: 0}
     quantity: 0
   - item: {fileID: 0}
