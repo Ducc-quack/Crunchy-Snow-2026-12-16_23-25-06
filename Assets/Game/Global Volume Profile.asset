@@ -58,10 +58,10 @@ MonoBehaviour:
     m_Value: 0
   density:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.796
   attenuationDistance:
     m_OverrideState: 1
-    m_Value: 12.5
+    m_Value: 40
   enableAPVContribution:
     m_OverrideState: 1
     m_Value: 1
@@ -76,10 +76,10 @@ MonoBehaviour:
     m_Value: 0.14
   scattering:
     m_OverrideState: 1
-    m_Value: 1
+    m_Value: 0.38
   tint:
     m_OverrideState: 1
-    m_Value: {r: 4.5926704, g: 4.5926704, b: 4.5926704, a: 1}
+    m_Value: {r: 1.9498411, g: 1.9498411, b: 1.9498411, a: 1}
   enableAdditionalLightsContribution:
     m_OverrideState: 1
     m_Value: 1

@@ -258,7 +258,7 @@ public class SnowLayerScript : MonoBehaviour
         float edgeFactor = Mathf.Clamp01(edgeDist / edgeFadeDistance);
 
         groundHeights[index] = terrainY;
-        originalThickness[index] = randomThickness * edgeFactor * paintWeight;
+        originalThickness[index] = randomThickness * paintWeight;
         vertices[index].x = worldX;
         vertices[index].z = worldZ;
     }

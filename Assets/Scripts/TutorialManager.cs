@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -6,7 +8,20 @@ public class TutorialManager : MonoBehaviour
     public KeyCode inventoryKey;
     public HotbarManager hotbarManager;
     public ItemData flashlightItem;
+
+    public Transform playerCamera;
+    public MonoBehaviour playerControlScript;
+    public CanvasGroup titleCanvasGroup;
+    public float lookDownAngle = 45f;
+    public float lookUpAngle = -10f;
+    public float panDownDuration = 1.5f;
+    public float holdDownDuration = 0.6f;
+    public float panUpDuration = 2.0f;
+    public float titleFadeDuration = 1.5f;
+    public float titleDisplayDuration = 3.0f;
+
     private int popUpIndex = 0;
+    private bool introStarted = false;
 
     // Update is called once per frame
     void Update()
@@ -61,11 +76,64 @@ public class TutorialManager : MonoBehaviour
     }
     public void OnPlayerExitedBus()
     {
-        if (popUpIndex == 6)
+        if (popUpIndex == 6 && !introStarted)
         {
+            introStarted = true;
             popUpIndex++;
+            StartCoroutine(BusExitIntroSequence());
         }
     }
+
+    private IEnumerator BusExitIntroSequence()
+    {
+        if (playerControlScript != null) playerControlScript.enabled = false;
+
+        if (playerCamera != null)
+        {
+            Quaternion startRot = playerCamera.localRotation;
+            Quaternion downRot = Quaternion.Euler(lookDownAngle, playerCamera.localEulerAngles.y, 0f);
+            Quaternion upRot = Quaternion.Euler(lookUpAngle, playerCamera.localEulerAngles.y, 0f);
+
+            yield return StartCoroutine(RotateCamera(startRot, downRot, panDownDuration));
+            yield return new WaitForSeconds(holdDownDuration);
+            yield return StartCoroutine(RotateCamera(downRot, upRot, panUpDuration));
+        }
+
+        if (titleCanvasGroup != null)
+        {
+            yield return StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 0f, 1f, titleFadeDuration));
+            yield return new WaitForSeconds(titleDisplayDuration);
+            yield return StartCoroutine(FadeCanvasGroup(titleCanvasGroup, 1f, 0f, titleFadeDuration));
+        }
+
+        if (playerControlScript != null) playerControlScript.enabled = true;
+    }
+
+    private IEnumerator RotateCamera(Quaternion from, Quaternion to, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            playerCamera.localRotation = Quaternion.Slerp(from, to, t);
+            yield return null;
+        }
+        playerCamera.localRotation = to;
+    }
+
+    private IEnumerator FadeCanvasGroup(CanvasGroup group, float startAlpha, float endAlpha, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            group.alpha = Mathf.Lerp(startAlpha, endAlpha, elapsed / duration);
+            yield return null;
+        }
+        group.alpha = endAlpha;
+    }
+
 
     private bool isItemInHotbar(ItemData targetItem)
     {

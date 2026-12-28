@@ -72,7 +72,7 @@ public class SnowSkirt : MonoBehaviour
         int centerGridX = Mathf.RoundToInt(player.position.x / innerStep);
         int centerGridZ  =Mathf.RoundToInt(player.position.z / innerStep);
 
-        if (centerGridX != lastCenterGridX || centerGridZ != lastCenterGridX)
+        if (centerGridX != lastCenterGridX || centerGridZ != lastCenterGridZ)
         {
             lastCenterGridX = centerGridX;
             lastCenterGridZ = centerGridZ;
